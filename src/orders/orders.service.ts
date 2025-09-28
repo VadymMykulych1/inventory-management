@@ -6,7 +6,6 @@ import {
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { PrismaService } from '../prisma.service';
-import { OrderStatus } from 'generated/prisma';
 
 @Injectable()
 export class OrdersService {
@@ -52,7 +51,7 @@ export class OrdersService {
       return await this.prisma.order.create({
         data: {
           orderNumber: createOrderDto.orderNumber,
-          status: OrderStatus.PENDING,
+          status: 'PENDING',
           orderItems: {
             create: createOrderDto.orderItems.map((item) => ({
               itemId: item.itemId,
@@ -178,11 +177,11 @@ export class OrdersService {
         throw new NotFoundException(`Order with ID ${orderId} not found`);
       }
 
-      if (order.status === OrderStatus.COMPLETED) {
+      if (order.status === 'COMPLETED') {
         throw new BadRequestException('Order is already fulfilled');
       }
 
-      if (order.status === OrderStatus.CANCELLED) {
+      if (order.status === 'CANCELLED') {
         throw new BadRequestException('Cannot fulfill a cancelled order');
       }
 
@@ -230,7 +229,7 @@ export class OrdersService {
       // Mark order as completed
       return await tx.order.update({
         where: { id: orderId },
-        data: { status: OrderStatus.COMPLETED },
+        data: { status: 'COMPLETED' },
         include: {
           orderItems: {
             include: {
@@ -247,7 +246,9 @@ export class OrdersService {
   }
 
   // Get orders by status
-  async findByStatus(status: OrderStatus) {
+  async findByStatus(
+    status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'CANCELLED',
+  ) {
     return await this.prisma.order.findMany({
       where: { status },
       include: {

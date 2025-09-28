@@ -12,7 +12,7 @@ import {
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
-import { OrderStatus } from 'generated/prisma';
+import { OrderStatus } from '../shared/enums/order-status.enum';
 
 @Controller('orders')
 export class OrdersController {
